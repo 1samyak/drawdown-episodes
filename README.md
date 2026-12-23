@@ -26,7 +26,8 @@ Durations are calendar days rather than trading sessions. Recoveries between sam
 ```python
 import json
 from drawdowns import analyze
-report = analyze(json.load(open("example.json")))
+with open("example.json") as f:
+    report = analyze(json.load(f))
 print(report["episodes"][0]["days_underwater"])  # 31
 ```
 
@@ -35,5 +36,7 @@ Python 3.10+; no additional packages. JSON from path (or - for stdin) is returne
 ```sh
 python -m unittest -v
 ```
+
+Fixtures are synthetic. No network calls or order placement; not investment, legal or tax advice.
 
 [MIT License](LICENSE).
