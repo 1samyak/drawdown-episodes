@@ -1,0 +1,27 @@
+{
+  "episodes": [
+    {
+      "days_from_trough_to_recovery": 27,
+      "days_to_trough": 4,
+      "days_underwater": 31,
+      "depth": "-0.2",
+      "end_date": "2026-02-01",
+      "peak_date": "2026-01-01",
+      "recovered": true,
+      "trough_date": "2026-01-05"
+    },
+    {
+      "days_from_trough_to_recovery": null,
+      "days_to_trough": 14,
+      "days_underwater": 20,
+      "depth": "-0.1428571428571428571428571429",
+      "end_date": "2026-02-21",
+      "peak_date": "2026-02-01",
+      "recovered": false,
+      "trough_date": "2026-02-15"
+    }
+  ],
+  "latest_value": "95",
+  "max_drawdown": "-0.2",
+  "n_observations": 5
+}
