@@ -1,55 +1,39 @@
-# drawdown-episodes
+# Drawdown Episodes
 
-Find complete and ongoing drawdown episodes with dated peak, trough, and recovery boundaries.
-
-This zero-dependency Python tool is designed for analysts, data engineers, and developers working with explicit, local finance data. It makes no network calls, does not place orders, and is not investment, legal or tax advice.
-
-## Quick start
-
-Python 3.10+; no package installation required.
+Maximum drawdown alone does not say how long a portfolio stayed underwater. This utility finds individual episodes and reports the observed peak, trough, recovery date and calendar-day duration, including an unfinished episode.
 
 ```sh
-git clone https://github.com/1samyak/drawdown-episodes.git
-cd drawdown-episodes
 python drawdowns.py example.json
+```
+
+The [five-point wealth series](example.json) drops from 100 to 80, recovers above 100, then drops again. [Expected output](example-output.json):
+
+| Episode | Depth | Peak to end | Recovered |
+|---|---:|---:|---|
+| Jan 1 – Feb 1 | -20% | 31 calendar days | yes |
+| Feb 1 – Feb 21 | -14.29% | 20 calendar days | no |
+
+## Series assumptions
+
+Supply observations as ISO date/positive value pairs on a cashflow-adjusted wealth index or a total-return price series. Unordered records are sorted; duplicate or nonpositive values are rejected. Depth is trough divided by peak minus 1.
+
+An observation equal to or above the peak closes an episode. The latest equal high starts the next peak interval, while the earliest equal trough is kept. Active episodes end at the last observation and have a null recovery duration.
+
+Durations are calendar days rather than trading sessions. Recoveries between samples are unknowable; deposits or withdrawals in unadjusted account balances distort this interpretation. Past observations are not forecasts.
+
+## Use in Python
+
+```python
+import json
+from drawdowns import analyze
+report = analyze(json.load(open("example.json")))
+print(report["episodes"][0]["days_underwater"])  # 31
+```
+
+Python 3.10+; no additional packages. JSON from path (or - for stdin) is returned on stdout; Decimal results are strings. Invalid input exits 2.
+
+```sh
 python -m unittest -v
 ```
 
-Use `-` to read JSON from stdin. Successful output is JSON; malformed or unsupported input returns exit status 2 and a diagnostic to stderr. Decimal results are represented as strings to avoid float rounding.
-
-## Input and output
-
-```json
-{
-  "observations": [
-    {
-      "date": "2026-01-01",
-      "value": "100"
-    },
-    {
-      "date": "2026-01-05",
-      "value": "80"
-    },
-    {
-      "date": "2026-02-01",
-      "value": "105"
-    },
-    {
-      "date": "2026-02-15",
-      "value": "90"
-    },
-    {
-      "date": "2026-02-21",
-      "value": "95"
-    }
-  ]
-}
-```
-
-The included [example output](example-output.json) is generated from this synthetic fixture.
-
-Supply a positive, cash-flow-adjusted wealth index or total-return price series. Input rows can be unordered; duplicate dates and nonpositive values are refused. Drawdown is trough divided by prior peak minus one. Equal peaks reset the next episode's peak date to the latest equal high; equal troughs keep the earliest low. Recovery means a later observed value at or above the prior peak. Date differences use calendar days, not trading sessions, and recoveries between samples cannot be inferred. Ongoing episodes have null recovery length. Raw portfolio balances with deposits/withdrawals should not be used.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+[MIT License](LICENSE).
